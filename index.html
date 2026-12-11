@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semester CG Calculator</title>
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('semester_cg_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --input-bg: #ffffff;
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --sync: #0d9488;
+      --sync-soft: #f0fdfa;
+      --sync-border: #99f6e4;
+      --sync-tag-bg: #ccfbf1;
+      --sync-text: #0f766e;
+      --fixed: #d97706;
+      --fixed-soft: #fffbeb;
+      --fixed-border: #fde68a;
+      --fixed-input-border: #fcd34d;
+      --fixed-input-bg: #fffdf7;
+      --warn-text: #b45309;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --placeholder: #94a3b8;
+      --border: #e2e8f0;
+      --border-dashed: #cbd5e1;
+      --add-btn-bg: rgba(255, 255, 255, 0.7);
+      --footer-backdrop: rgba(241, 245, 249, 0.85);
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 28px rgba(79, 70, 229, 0.18);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-subtle: #1e293b;
+      --input-bg: #0f172a;
+      --primary: #818cf8;
+      --primary-dark: #6366f1;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --primary-border: rgba(129, 140, 248, 0.35);
+      --sync: #2dd4bf;
+      --sync-soft: rgba(13, 148, 136, 0.12);
+      --sync-border: rgba(45, 212, 191, 0.32);
+      --sync-tag-bg: rgba(45, 212, 191, 0.18);
+      --sync-text: #5eead4;
+      --fixed: #fbbf24;
+      --fixed-soft: rgba(217, 119, 6, 0.16);
+      --fixed-border: rgba(251, 191, 36, 0.35);
+      --fixed-input-border: rgba(251, 191, 36, 0.45);
+      --fixed-input-bg: rgba(217, 119, 6, 0.08);
+      --warn-text: #fbbf24;
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --danger-border: rgba(248, 113, 113, 0.4);
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --placeholder: #64748b;
+      --border: #263244;
+      --border-dashed: #334155;
+      --add-btn-bg: rgba(17, 24, 39, 0.7);
+      --footer-backdrop: rgba(11, 17, 32, 0.85);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 140px;
+      line-height: 1.45;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    header h1 span {
+      color: var(--primary);
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Top Controls Bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-switch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .split-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .split-badge strong {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .btn-ghost.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.fixed { background: var(--fixed); }
+    .dot.synced { background: var(--sync); }
+    .dot.readonly { background: #94a3b8; }
+
+    /* Grading Scale Drawer */
+    .scale-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .scale-panel.visible {
+      display: block;
+    }
+
+    .scale-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .scale-header h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .scale-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .scale-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .scale-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .scale-chip.confirmed {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .scale-chip .range {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .scale-chip .gp {
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Course Card */
+    .course-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .course-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .course-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .course-index {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .course-name-input {
+      flex: 1;
+      min-width: 140px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: 1.5px solid var(--border);
+      padding: 5px 6px;
+      border-radius: 4px 4px 0 0;
+      transition: all 0.15s ease;
+    }
+
+    .course-name-input:focus {
+      outline: none;
+      border-bottom-color: var(--primary);
+      background: var(--surface-subtle);
+    }
+
+    .course-name-input::placeholder {
+      color: var(--placeholder);
+      font-weight: 500;
+    }
+
+    .course-summary-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .total-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .cg-pill {
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary-dark);
+      color: #ffffff;
+      min-width: 68px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .cg-pill.empty {
+      background: var(--border);
+      color: var(--text-muted);
+    }
+
+    .cg-pill.fail {
+      background: var(--danger);
+    }
+
+    .remove-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .remove-btn:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    /* Fields Grid */
+    .fields-row {
+      display: grid;
+      grid-template-columns: 110px 1fr auto;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .sync-box {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: start;
+      background: var(--sync-soft);
+      border: 1.5px solid var(--sync-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .sync-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 24px;
+      color: var(--sync);
+      font-weight: 800;
+      font-size: 1.05rem;
+      user-select: none;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .tag {
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .tag.fixed {
+      background: var(--fixed-soft);
+      color: var(--fixed);
+      border: 1px solid var(--fixed-border);
+    }
+
+    .tag.linked {
+      background: var(--sync-tag-bg);
+      color: var(--sync-text);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--input-bg);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+    }
+
+    .field.in-course-field input {
+      border-color: var(--fixed-input-border);
+      background: var(--fixed-input-bg);
+    }
+
+    .field.in-course-field input:focus {
+      border-color: var(--fixed);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18);
+    }
+
+    .sync-box .field input:focus,
+    .sync-box .field select:focus {
+      border-color: var(--sync);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
+    }
+
+    .field-hint {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      min-height: 16px;
+    }
+
+    .field-hint.warn {
+      color: var(--warn-text);
+      font-weight: 600;
+    }
+
+    .field-hint.error {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .field input.input-invalid {
+      border-color: var(--danger) !important;
+      background: var(--danger-soft) !important;
+    }
+
+    .field-hint.sync-info {
+      color: var(--sync-text);
+      font-weight: 600;
+    }
+
+    @media (max-width: 760px) {
+      .fields-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .sync-box {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .course-top {
+        flex-wrap: wrap;
+      }
+
+      .course-summary-badges {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .sync-box {
+        grid-template-columns: 1fr;
+      }
+
+      .sync-connector {
+        padding-top: 0;
+        transform: rotate(90deg);
+        margin: -4px 0;
+      }
+    }
+
+    /* Add Course Button */
+    .add-course-btn {
+      width: 100%;
+      padding: 14px;
+      border: 2px dashed var(--border-dashed);
+      border-radius: var(--radius);
+      background: var(--add-btn-bg);
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+      margin-bottom: 24px;
+    }
+
+    .add-course-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Separate Cumulative CG Section */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 28px 0 16px;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .cumulative-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--sync);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .cumulative-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .cumulative-header h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .cumulative-header p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .prev-sem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .prev-sem-row {
+      display: grid;
+      grid-template-columns: 28px minmax(170px, 1.5fr) minmax(110px, 1fr) minmax(110px, 1fr) 32px;
+      gap: 10px;
+      align-items: start;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .prev-sem-index {
+      width: 28px;
+      height: 28px;
+      margin-top: 22px;
+      border-radius: 8px;
+      background: var(--sync-soft);
+      border: 1px solid var(--sync-border);
+      color: var(--sync-text);
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prev-sem-row .remove-btn {
+      margin-top: 22px;
+    }
+
+    .add-prev-btn {
+      width: 100%;
+      padding: 11px;
+      border: 1.5px dashed var(--border-dashed);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      margin-bottom: 18px;
+    }
+
+    .add-prev-btn:hover {
+      border-color: var(--sync);
+      color: var(--sync-text);
+      background: var(--sync-soft);
+    }
+
+    .cumulative-result {
+      background: var(--sync-soft);
+      border: 1.5px solid var(--sync-border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .cumulative-result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cumulative-result-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sync-text);
+    }
+
+    .delta-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .delta-pill.up {
+      background: #dcfce7;
+      color: #15803d;
+      border-color: #86efac;
+    }
+
+    .delta-pill.down {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    [data-theme="dark"] .delta-pill.up {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.35);
+    }
+
+    .cumulative-value {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .cumulative-breakdown {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 720px) {
+      .prev-sem-row {
+        grid-template-columns: 28px 1fr 32px;
+      }
+
+      .prev-sem-row .prev-sem-name-field {
+        grid-column: 2 / 3;
+      }
+
+      .prev-sem-row .prev-sem-cg-field,
+      .prev-sem-row .prev-sem-cr-field {
+        grid-column: 1 / -1;
+      }
+
+      .prev-sem-row .remove-btn {
+        grid-row: 1;
+        grid-column: 3;
+      }
+    }
+
+    /* View Navigation Tabs */
+    .view-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      margin: 0 auto 18px;
+      max-width: 420px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .view-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .view-tab:hover {
+      color: var(--text);
+    }
+
+    .view-tab.active {
+      background: var(--primary-dark);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .view-section[hidden] {
+      display: none !important;
+    }
+
+    .semester-snapshot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .snapshot-metrics {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .snapshot-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .snapshot-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .snapshot-value {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Sticky Overall CG Footer */
+    .overall-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 16px;
+      background: var(--footer-backdrop);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .overall-card {
+      max-width: 960px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 16px 24px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .overall-left .title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+    }
+
+    .overall-left .formula {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-top: 3px;
+    }
+
+    .overall-right {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .overall-stats {
+      text-align: right;
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .overall-cg {
+      font-size: 2.35rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Semester <span>CG</span> Calculator</h1>
+    <p>Keep your in-course mark fixed while testing final marks or target course CGs in real time.</p>
+  </header>
+
+  <nav class="view-nav" aria-label="Calculator sections">
+    <button type="button" class="view-tab active" id="tabSemester" onclick="switchView('semester')">
+      Semester Calculator
+    </button>
+    <button type="button" class="view-tab" id="tabCumulative" onclick="switchView('cumulative')">
+      Combine Previous CG
+    </button>
+  </nav>
+
+  <!-- Main Section: Current Semester Calculator -->
+  <div id="semesterView" class="view-section">
+    <div class="toolbar">
+      <div class="split-badge">
+        <span>Mark Split:</span>
+        <strong>In-course 40</strong>
+        <span>+</span>
+        <strong>Final 60</strong>
+        <span>=</span>
+        <strong>100</strong>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-ghost" data-theme-btn onclick="toggleTheme()" aria-label="Toggle dark mode">
+          🌙 Dark
+        </button>
+        <button type="button" class="btn-ghost" id="scaleToggleBtn" onclick="toggleScale()">
+          View Grading Scale
+        </button>
+        <button type="button" class="btn-ghost danger" onclick="clearAllCourses()">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="dot fixed"></span> In-course Mark /40 (manual, stays fixed)</span>
+      <span class="legend-item"><span class="dot synced"></span> Final Mark /60 &harr; Course CG (dynamically linked)</span>
+      <span class="legend-item"><span class="dot readonly"></span> Total /100 &amp; CG badges (auto-calculated)</span>
+    </div>
+
+    <div class="scale-panel" id="scalePanel">
+      <div class="scale-header">
+        <h2>Grading Scale Reference</h2>
+        <span class="scale-note">Highlighted = your provided scale (65–100); below 65 uses standard 5-mark steps</span>
+      </div>
+      <div class="scale-grid" id="scaleGrid"></div>
+    </div>
+
+    <div id="courseList"></div>
+
+    <button type="button" class="add-course-btn" onclick="addCourse()">
+      <span>+</span> Add Course
+    </button>
+  </div>
+
+  <!-- Separate Section (Hidden unless selected): Combine with Previous CG -->
+  <section id="cumulativeView" class="view-section" hidden aria-labelledby="cumulativeHeading">
+    <div class="cumulative-card">
+      <div class="cumulative-header">
+        <div>
+          <h2 id="cumulativeHeading">Combine with Previous Semesters</h2>
+          <p>Add one or more previous semesters with custom names to calculate your updated cumulative CGPA.</p>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn-ghost" data-theme-btn onclick="toggleTheme()" aria-label="Toggle dark mode">
+            🌙 Dark
+          </button>
+          <button type="button" class="btn-ghost danger" onclick="clearPreviousSemesters()">Clear</button>
+        </div>
+      </div>
+
+      <div class="semester-snapshot">
+        <div class="snapshot-metrics">
+          <div class="snapshot-item">
+            <span class="snapshot-label">Current Semester CG</span>
+            <span class="snapshot-value" id="snapSemCG">0.00</span>
+          </div>
+          <div class="snapshot-item">
+            <span class="snapshot-label">Semester Credits</span>
+            <span class="snapshot-value" id="snapSemCredits">0</span>
+          </div>
+          <div class="snapshot-item">
+            <span class="snapshot-label">Graded Courses</span>
+            <span class="snapshot-value" id="snapSemCourses">0</span>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost" onclick="switchView('semester')">
+          &larr; Edit Semester Courses
+        </button>
+      </div>
+
+      <div class="prev-sem-list" id="prevSemesterList"></div>
+
+      <button type="button" class="add-prev-btn" onclick="addPreviousSemester()">
+        <span>+</span> Add Previous Semester
+      </button>
+
+      <div class="cumulative-result">
+        <div class="cumulative-result-top">
+          <span class="cumulative-result-label">Combined Cumulative CGPA</span>
+          <span class="delta-pill" id="cumulativeDelta" style="display: none;"></span>
+        </div>
+        <div class="cumulative-value" id="cumulativeCG">—</div>
+        <div class="cumulative-breakdown" id="cumulativeBreakdown">
+          Enter at least one previous semester's CG &amp; credits to combine with this semester.
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="overall-bar" id="overallBar">
+  <div class="overall-card">
+    <div class="overall-left">
+      <div class="title">Overall Semester CG</div>
+      <div class="formula" id="overallFormula">
+        &Sigma;(Course CG &times; Credit) / &Sigma;(Credit)
+      </div>
+    </div>
+    <div class="overall-right">
+      <div class="overall-stats" id="overallStats">0 courses &middot; 0 credits</div>
+      <div class="overall-cg" id="overallCG">0.00</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Grading Scale ────────────────────────────────────────────────────────
+  const GRADING_SCALE = [
+    { min: 80, max: 100, cg: 4.00, confirmed: true },
+    { min: 75, max: 79,  cg: 3.75, confirmed: true },
+    { min: 70, max: 74,  cg: 3.50, confirmed: true },
+    { min: 65, max: 69,  cg: 3.25, confirmed: true },
+    { min: 60, max: 64,  cg: 3.00, confirmed: false },
+    { min: 55, max: 59,  cg: 2.75, confirmed: false },
+    { min: 50, max: 54,  cg: 2.50, confirmed: false },
+    { min: 45, max: 49,  cg: 2.25, confirmed: false },
+    { min: 40, max: 44,  cg: 2.00, confirmed: false },
+    { min: 0,  max: 39,  cg: 0.00, confirmed: false },
+  ];
+
+  const MAX_CREDIT = 4;
+  const MAX_INCOURSE = 40;
+  const MAX_FINAL = 60;
+  const MAX_TOTAL = 100;
+  const MAX_CG = 4.00;
+  const STORAGE_KEY = 'semester_cg_calculator_v3';
+
+  // ── App State ────────────────────────────────────────────────────────────
+  let state = {
+    nextId: 1,
+    nextPrevId: 1,
+    prevSemesters: [],
+    courses: []
+  };
+
+  // ── Grading Helpers ──────────────────────────────────────────────────────
+  function getGradeFromTotal(total) {
+    if (total === null || total === '' || isNaN(total)) return null;
+    const t = Number(total);
+    if (t < 0) return GRADING_SCALE[GRADING_SCALE.length - 1];
+    for (const entry of GRADING_SCALE) {
+      if (t >= entry.min) return entry;
+    }
+    return GRADING_SCALE[GRADING_SCALE.length - 1];
+  }
+
+  function getEntryFromCG(cgVal) {
+    if (cgVal === '' || cgVal === null || isNaN(cgVal)) return null;
+    const c = Number(cgVal);
+    return GRADING_SCALE.find(g => Math.abs(g.cg - c) < 0.001) || null;
+  }
+
+  function formatNumber(n) {
+    if (n === '' || n === null || isNaN(n)) return '';
+    return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
+  }
+
+  function clamp(val, min, max) {
+    return Math.min(max, Math.max(min, val));
+  }
+
+  function getCreditError(course) {
+    if (course.credit === '' || course.credit === null || isNaN(parseFloat(course.credit))) return '';
+    const v = parseFloat(course.credit);
+    if (v < 0 || v > MAX_CREDIT) return `Max ${MAX_CREDIT} credits`;
+    return '';
+  }
+
+  function getClampedCredit(course) {
+    if (course.credit === '' || course.credit === null) return 0;
+    const v = parseFloat(course.credit);
+    if (isNaN(v) || v <= 0) return 0;
+    return clamp(v, 0, MAX_CREDIT);
+  }
+
+  function hasInCourse(course) {
+    return course.inCourse !== '' && course.inCourse !== null && !isNaN(parseFloat(course.inCourse));
+  }
+
+  function getInCourseError(course) {
+    if (!hasInCourse(course)) return '';
+    const v = parseFloat(course.inCourse);
+    if (v < 0 || v > MAX_INCOURSE) return `Must be between 0 and ${MAX_INCOURSE}`;
+    return '';
+  }
+
+  function getFinalError(course) {
+    if (course.finalMark === '' || course.finalMark === null || isNaN(parseFloat(course.finalMark))) return '';
+    const v = parseFloat(course.finalMark);
+    if (v < 0 || v > MAX_FINAL) return `Must be between 0 and ${MAX_FINAL}`;
+    return '';
+  }
+
+  function getClampedInCourse(course) {
+    if (!hasInCourse(course)) return 0;
+    return clamp(parseFloat(course.inCourse), 0, MAX_INCOURSE);
+  }
+
+  function computeTotal(course) {
+    if (course.finalMark === '' || course.finalMark === null) return null;
+    const finalVal = parseFloat(course.finalMark);
+    if (isNaN(finalVal)) return null;
+    const clampedFinal = clamp(finalVal, 0, MAX_FINAL);
+    return getClampedInCourse(course) + clampedFinal;
+  }
+
+  // ── Persistence ──────────────────────────────────────────────────────────
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {
+      // Ignore storage errors (e.g. private mode)
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.courses)) {
+          let prevSemesters = [];
+          let nextPrevId = parsed.nextPrevId || 1;
+
+          if (Array.isArray(parsed.prevSemesters) && parsed.prevSemesters.length > 0) {
+            prevSemesters = parsed.prevSemesters;
+            nextPrevId = Math.max(nextPrevId, ...prevSemesters.map(s => (s.id || 0) + 1));
+          } else if ((parsed.prevCG ?? '') !== '' || (parsed.prevCredits ?? '') !== '') {
+            // Seamless migration from single previous CG entry
+            prevSemesters = [
+              { id: 1, name: 'Previous Semesters', cg: parsed.prevCG ?? '', credits: parsed.prevCredits ?? '' }
+            ];
+            nextPrevId = 2;
+          } else {
+            prevSemesters = [
+              { id: 1, name: '', cg: '', credits: '' }
+            ];
+            nextPrevId = 2;
+          }
+
+          state = {
+            nextId: parsed.nextId || (parsed.courses.length + 1),
+            nextPrevId,
+            prevSemesters,
+            courses: parsed.courses
+          };
+          return;
+        }
+      }
+    } catch (_) {}
+
+    // Default initial state
+    state.courses = [
+      { id: 1, name: '', credit: '3', inCourse: '', finalMark: '', cg: '', warning: '' }
+    ];
+    state.nextId = 2;
+    state.prevSemesters = [
+      { id: 1, name: '', cg: '', credits: '' }
+    ];
+    state.nextPrevId = 2;
+  }
+
+  // ── Grading Scale UI ─────────────────────────────────────────────────────
+  function renderScaleGrid() {
+    const grid = document.getElementById('scaleGrid');
+    grid.innerHTML = GRADING_SCALE.map(g => `
+      <div class="scale-chip ${g.confirmed ? 'confirmed' : ''}">
+        <span class="range">${g.min} – ${g.max}</span>
+        <span class="gp">${g.cg.toFixed(2)}</span>
+      </div>
+    `).join('');
+  }
+
+  function toggleScale() {
+    const panel = document.getElementById('scalePanel');
+    const btn = document.getElementById('scaleToggleBtn');
+    const open = panel.classList.toggle('visible');
+    btn.textContent = open ? 'Hide Grading Scale' : 'View Grading Scale';
+  }
+
+  // ── Course CRUD ──────────────────────────────────────────────────────────
+  function addCourse() {
+    const id = state.nextId++;
+    state.courses.push({
+      id,
+      name: '',
+      credit: '3',
+      inCourse: '',
+      finalMark: '',
+      cg: '',
+      warning: ''
+    });
+    renderAllCourses();
+    saveState();
+
+    const input = document.querySelector(`.course-card[data-id="${id}"] .course-name-input`);
+    if (input) input.focus();
+  }
+
+  function removeCourse(id) {
+    state.courses = state.courses.filter(c => c.id !== id);
+    renderAllCourses();
+    saveState();
+  }
+
+  function clearAllCourses() {
+    state.courses = [
+      { id: state.nextId++, name: '', credit: '3', inCourse: '', finalMark: '', cg: '', warning: '' }
+    ];
+    renderAllCourses();
+    saveState();
+  }
+
+  // ── Synchronization Logic (No Focus Loss, No Conflicts) ──────────────────
+  function applyCGToFinal(course, cgStr) {
+    course.warning = '';
+    if (cgStr === '') {
+      course.cg = '';
+      course.finalMark = '';
+      return;
+    }
+
+    const entry = getEntryFromCG(cgStr);
+    if (!entry) {
+      course.cg = '';
+      return;
+    }
+
+    const inCourse = getClampedInCourse(course);
+    const rawMinFinal = entry.min - inCourse;
+    const rawMaxFinal = entry.max - inCourse;
+
+    if (!hasInCourse(course) && rawMinFinal > MAX_FINAL) {
+      course.cg = entry.cg.toFixed(2);
+      course.finalMark = '';
+      course.warning = `Enter in-course mark (/40) to find final mark needed for ${entry.cg.toFixed(2)}.`;
+      return;
+    }
+
+    if (rawMinFinal > MAX_FINAL) {
+      const maxTotal = inCourse + MAX_FINAL;
+      const maxGrade = getGradeFromTotal(maxTotal);
+      course.cg = '';
+      course.finalMark = '';
+      course.warning = `Needs ${formatNumber(rawMinFinal)}/${MAX_FINAL} — unreachable (max CG: ${maxGrade ? maxGrade.cg.toFixed(2) : '0.00'}).`;
+      return;
+    }
+
+    if (rawMaxFinal < 0) {
+      course.cg = '';
+      course.finalMark = '';
+      course.warning = `In-course (${formatNumber(inCourse)}) already exceeds ${entry.max}.`;
+      return;
+    }
+
+    course.cg = entry.cg.toFixed(2);
+    const minNeeded = Math.max(0, rawMinFinal);
+    course.finalMark = formatNumber(minNeeded);
+  }
+
+  function onNameInput(id, value) {
+    const course = state.courses.find(c => c.id === id);
+    if (!course) return;
+    course.name = value;
+    saveState();
+  }
+
+  function onCreditInput(id, value) {
+    const course = state.courses.find(c => c.id === id);
+    if (!course) return;
+    course.credit = value;
+    syncCourseDOM(id, { skipCredit: true });
+    updateOverall();
+    saveState();
+  }
+
+  // ── Previous Semesters CRUD ──────────────────────────────────────────────
+  function addPreviousSemester() {
+    const id = state.nextPrevId++;
+    state.prevSemesters.push({ id, name: '', cg: '', credits: '' });
+    renderPreviousSemesters();
+    saveState();
+
+    const nameEl = document.querySelector(`.prev-sem-row[data-prev-id="${id}"] [data-prev-field="name"]`);
+    if (nameEl) nameEl.focus();
+  }
+
+  function removePreviousSemester(id) {
+    state.prevSemesters = state.prevSemesters.filter(s => s.id !== id);
+    renderPreviousSemesters();
+    saveState();
+  }
+
+  function clearPreviousSemesters() {
+    state.prevSemesters = [
+      { id: state.nextPrevId++, name: '', cg: '', credits: '' }
+    ];
+    renderPreviousSemesters();
+    saveState();
+  }
+
+  function onPrevSemFieldInput(id, field, value) {
+    const item = state.prevSemesters.find(s => s.id === id);
+    if (!item) return;
+    item[field] = value;
+    syncPrevSemesterRowDOM(id);
+    updateCumulativeSection();
+    saveState();
+  }
+
+  function syncPrevSemesterRowDOM(id) {
+    const item = state.prevSemesters.find(s => s.id === id);
+    const row = document.querySelector(`.prev-sem-row[data-prev-id="${id}"]`);
+    if (!item || !row) return;
+
+    const cgInput = row.querySelector('[data-prev-field="cg"]');
+    const crInput = row.querySelector('[data-prev-field="credits"]');
+    const cgHint = row.querySelector('[data-prev-hint="cg"]');
+    const crHint = row.querySelector('[data-prev-hint="credits"]');
+
+    const rawCG = item.cg === '' ? NaN : parseFloat(item.cg);
+    const rawCr = item.credits === '' ? NaN : parseFloat(item.credits);
+    const cgErr = !isNaN(rawCG) && (rawCG < 0 || rawCG > MAX_CG);
+    const crErr = !isNaN(rawCr) && rawCr < 0;
+
+    if (cgInput) cgInput.classList.toggle('input-invalid', cgErr);
+    if (cgHint) {
+      cgHint.textContent = cgErr ? `0 – ${MAX_CG.toFixed(2)} only` : '0.00 – 4.00';
+      cgHint.className = cgErr ? 'field-hint error' : 'field-hint';
+    }
+
+    if (crInput) crInput.classList.toggle('input-invalid', crErr);
+    if (crHint) {
+      crHint.textContent = crErr ? 'Cannot be negative' : 'Credits earned';
+      crHint.className = crErr ? 'field-hint error' : 'field-hint';
+    }
+  }
+
+  function renderPreviousSemesters() {
+    const list = document.getElementById('prevSemesterList');
+    if (!list) return;
+
+    if (state.prevSemesters.length === 0) {
+      list.innerHTML = `
+        <div class="empty-state" style="padding: 24px 16px; margin-bottom: 0;">
+          No previous semesters added. Click <strong>"+ Add Previous Semester"</strong> below to add one.
+        </div>`;
+      updateCumulativeSection();
+      return;
+    }
+
+    list.innerHTML = state.prevSemesters.map((item, idx) => `
+      <div class="prev-sem-row" data-prev-id="${item.id}">
+        <span class="prev-sem-index">${idx + 1}</span>
+        <div class="field prev-sem-name-field">
+          <label>Semester Name</label>
+          <input
+            type="text"
+            placeholder="e.g. Semester ${idx + 1} / Fall 2025"
+            data-prev-field="name"
+            value="${escapeAttr(item.name)}"
+            oninput="onPrevSemFieldInput(${item.id}, 'name', this.value)"
+          >
+          <span class="field-hint">Optional label</span>
+        </div>
+        <div class="field prev-sem-cg-field">
+          <label>CG (/4.00)</label>
+          <input
+            type="number"
+            min="0"
+            max="4"
+            step="0.01"
+            placeholder="e.g. 3.65"
+            data-prev-field="cg"
+            value="${escapeAttr(item.cg)}"
+            oninput="onPrevSemFieldInput(${item.id}, 'cg', this.value)"
+          >
+          <span class="field-hint" data-prev-hint="cg">0.00 – 4.00</span>
+        </div>
+        <div class="field prev-sem-cr-field">
+          <label>Credits</label>
+          <input
+            type="number"
+            min="0"
+            max="300"
+            step="0.5"
+            placeholder="e.g. 18"
+            data-prev-field="credits"
+            value="${escapeAttr(item.credits)}"
+            oninput="onPrevSemFieldInput(${item.id}, 'credits', this.value)"
+          >
+          <span class="field-hint" data-prev-hint="credits">Credits earned</span>
+        </div>
+        <button
+          type="button"
+          class="remove-btn"
+          title="Remove previous semester"
+          aria-label="Remove previous semester"
+          onclick="removePreviousSemester(${item.id})"
+        >&times;</button>
+      </div>
+    `).join('');
+
+    state.prevSemesters.forEach(s => syncPrevSemesterRowDOM(s.id));
+    updateCumulativeSection();
+  }
+
+  function onInCourseInput(id, value) {
+    const course = state.courses.find(c => c.id === id);
+    if (!course) return;
+
+    // In-course Mark is purely manual and stays fixed at whatever the user typed
+    course.inCourse = value;
+    course.warning = '';
+
+    if (course.finalMark !== '') {
+      const total = computeTotal(course);
+      const entry = getGradeFromTotal(total);
+      course.cg = entry ? entry.cg.toFixed(2) : '';
+    } else if (course.cg !== '') {
+      applyCGToFinal(course, course.cg);
+    }
+
+    syncCourseDOM(id, { skipInCourse: true, refreshCGOptions: true });
+    updateOverall();
+    saveState();
+  }
+
+  function onFinalMarkInput(id, value) {
+    const course = state.courses.find(c => c.id === id);
+    if (!course) return;
+
+    course.finalMark = value;
+    course.warning = '';
+
+    if (value === '' || isNaN(parseFloat(value))) {
+      course.cg = '';
+    } else {
+      const total = computeTotal(course);
+      const entry = getGradeFromTotal(total);
+      course.cg = entry ? entry.cg.toFixed(2) : '';
+    }
+
+    syncCourseDOM(id, { skipFinal: true });
+    updateOverall();
+    saveState();
+  }
+
+  function onCGChange(id, value) {
+    const course = state.courses.find(c => c.id === id);
+    if (!course) return;
+
+    applyCGToFinal(course, value);
+    syncCourseDOM(id, { skipCG: false, refreshCGOptions: true });
+    updateOverall();
+    saveState();
+  }
+
+  // ── Targeted DOM Updates (keeps cursor & typing smooth) ──────────────────
+  function getRangeHintText(course) {
+    const finalErr = getFinalError(course);
+    if (finalErr) {
+      return { text: finalErr, cls: 'field-hint error' };
+    }
+    if (course.warning) {
+      return { text: course.warning, cls: 'field-hint warn' };
+    }
+    const entry = getEntryFromCG(course.cg);
+    if (!entry) {
+      return {
+        text: `Enter final exam mark (0–${MAX_FINAL})`,
+        cls: 'field-hint'
+      };
+    }
+
+    const inCourse = getClampedInCourse(course);
+    const minF = Math.max(0, entry.min - inCourse);
+    const maxF = Math.min(MAX_FINAL, entry.max - inCourse);
+
+    if (minF > MAX_FINAL) {
+      return {
+        text: `Needs ${formatNumber(minF)}/${MAX_FINAL} — unreachable`,
+        cls: 'field-hint warn'
+      };
+    }
+
+    const rangeLabel = minF === maxF
+      ? `${formatNumber(minF)} / ${MAX_FINAL}`
+      : `${formatNumber(minF)} – ${formatNumber(maxF)} / ${MAX_FINAL}`;
+
+    return {
+      text: `Needed final: ${rangeLabel}`,
+      cls: 'field-hint sync-info'
+    };
+  }
+
+  function buildCGOptionsHTML(course) {
+    const inCourseEntered = hasInCourse(course);
+    const inCourse = getClampedInCourse(course);
+    let html = '<option value="">— Select CG —</option>';
+
+    for (const g of GRADING_SCALE) {
+      const val = g.cg.toFixed(2);
+      const selected = course.cg === val ? 'selected' : '';
+
+      if (!inCourseEntered) {
+        html += `<option value="${val}" ${selected}>${val} (Total ${g.min}–${g.max})</option>`;
+        continue;
+      }
+
+      const rawMinF = g.min - inCourse;
+      const rawMaxF = g.max - inCourse;
+
+      if (rawMinF > MAX_FINAL) {
+        html += `<option value="${val}" disabled>${val} — unreachable (needs ${formatNumber(rawMinF)}/${MAX_FINAL})</option>`;
+      } else if (rawMaxF < 0) {
+        html += `<option value="${val}" disabled>${val} — below in-course</option>`;
+      } else {
+        const minF = Math.max(0, rawMinF);
+        const maxF = Math.min(MAX_FINAL, rawMaxF);
+        const needText = minF === maxF
+          ? `${formatNumber(minF)}/${MAX_FINAL}`
+          : `${formatNumber(minF)}–${formatNumber(maxF)}/${MAX_FINAL}`;
+        html += `<option value="${val}" ${selected}>${val} (need ${needText})</option>`;
+      }
+    }
+    return html;
+  }
+
+  function syncCourseDOM(id, opts = {}) {
+    const course = state.courses.find(c => c.id === id);
+    const card = document.querySelector(`.course-card[data-id="${id}"]`);
+    if (!course || !card) return;
+
+    const creditEl = card.querySelector('[data-field="credit"]');
+    const creditHintEl = card.querySelector('[data-hint="credit"]');
+    const inCourseEl = card.querySelector('[data-field="inCourse"]');
+    const finalEl = card.querySelector('[data-field="finalMark"]');
+    const cgEl = card.querySelector('[data-field="cg"]');
+    const inCourseHintEl = card.querySelector('[data-hint="inCourse"]');
+    const finalHintEl = card.querySelector('[data-hint="finalMark"]');
+    const cgHintEl = card.querySelector('[data-hint="cg"]');
+    const totalPill = card.querySelector('[data-pill="total"]');
+    const cgPill = card.querySelector('[data-pill="cg"]');
+
+    if (opts.refreshCGOptions && cgEl) {
+      cgEl.innerHTML = buildCGOptionsHTML(course);
+    }
+
+    if (!opts.skipCredit && creditEl) creditEl.value = course.credit;
+    if (!opts.skipInCourse && inCourseEl) inCourseEl.value = course.inCourse;
+    if (!opts.skipFinal && finalEl) finalEl.value = course.finalMark;
+    if (!opts.skipCG && cgEl) cgEl.value = course.cg;
+
+    // Validation styling & hints for Credit
+    const creditErr = getCreditError(course);
+    if (creditEl) creditEl.classList.toggle('input-invalid', Boolean(creditErr));
+    if (creditHintEl) {
+      if (creditErr) {
+        creditHintEl.textContent = creditErr;
+        creditHintEl.className = 'field-hint error';
+      } else {
+        creditHintEl.textContent = `Max ${MAX_CREDIT} credits`;
+        creditHintEl.className = 'field-hint';
+      }
+    }
+
+    // Validation styling & hints for In-course
+    const inCourseErr = getInCourseError(course);
+    if (inCourseEl) inCourseEl.classList.toggle('input-invalid', Boolean(inCourseErr));
+    if (inCourseHintEl) {
+      if (inCourseErr) {
+        inCourseHintEl.textContent = inCourseErr;
+        inCourseHintEl.className = 'field-hint error';
+      } else {
+        inCourseHintEl.textContent = 'Manual only — won\'t auto-change';
+        inCourseHintEl.className = 'field-hint';
+      }
+    }
+
+    // Validation styling & hints for Final Mark
+    const finalErr = getFinalError(course);
+    if (finalEl) finalEl.classList.toggle('input-invalid', Boolean(finalErr));
+    const hint = getRangeHintText(course);
+    if (finalHintEl) {
+      finalHintEl.textContent = hint.text;
+      finalHintEl.className = hint.cls;
+    }
+
+    if (cgHintEl) {
+      const entry = getEntryFromCG(course.cg);
+      if (entry) {
+        cgHintEl.textContent = `Total band: ${entry.min}–${entry.max} / ${MAX_TOTAL}`;
+        cgHintEl.className = 'field-hint sync-info';
+      } else if (hasInCourse(course)) {
+        const maxTotal = getClampedInCourse(course) + MAX_FINAL;
+        const maxGrade = getGradeFromTotal(maxTotal);
+        cgHintEl.textContent = `Max reachable: ${maxGrade ? maxGrade.cg.toFixed(2) : '0.00'} (Total ${formatNumber(maxTotal)})`;
+        cgHintEl.className = 'field-hint';
+      } else {
+        cgHintEl.textContent = 'Select target CG to compute mark';
+        cgHintEl.className = 'field-hint';
+      }
+    }
+
+    // Update Total & CG pills
+    const total = computeTotal(course);
+    if (totalPill) {
+      if (total !== null) {
+        totalPill.textContent = `Total: ${formatNumber(total)} / ${MAX_TOTAL}`;
+      } else {
+        totalPill.textContent = `Total: — / ${MAX_TOTAL}`;
+      }
+    }
+
+    if (cgPill) {
+      if (course.cg !== '') {
+        cgPill.textContent = `CG ${Number(course.cg).toFixed(2)}`;
+        cgPill.className = Number(course.cg) === 0 ? 'cg-pill fail' : 'cg-pill';
+      } else {
+        cgPill.textContent = 'CG —';
+        cgPill.className = 'cg-pill empty';
+      }
+    }
+  }
+
+  // ── Full List Render (only on add/remove/init) ───────────────────────────
+
+  function escapeAttr(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function renderAllCourses() {
+    const list = document.getElementById('courseList');
+
+    if (state.courses.length === 0) {
+      list.innerHTML = `
+        <div class="empty-state">
+          No courses yet. Click <strong>"+ Add Course"</strong> below to start calculating your semester CG.
+        </div>`;
+      updateOverall();
+      return;
+    }
+
+    list.innerHTML = state.courses.map((course, idx) => `
+      <div class="course-card" data-id="${course.id}">
+        <div class="course-top">
+          <span class="course-index">${idx + 1}</span>
+          <input
+            type="text"
+            class="course-name-input"
+            placeholder="Course Name (e.g., Data Structures)"
+            value="${escapeAttr(course.name)}"
+            oninput="onNameInput(${course.id}, this.value)"
+          >
+          <div class="course-summary-badges">
+            <span class="total-pill" data-pill="total">Total: —</span>
+            <span class="cg-pill empty" data-pill="cg">CG —</span>
+            <button
+              type="button"
+              class="remove-btn"
+              title="Remove course"
+              aria-label="Remove course"
+              onclick="removeCourse(${course.id})"
+            >&times;</button>
+          </div>
+        </div>
+
+        <div class="fields-row">
+          <div class="field">
+            <label>Credit Hours</label>
+            <input
+              type="number"
+              min="0"
+              max="4"
+              step="0.5"
+              placeholder="3"
+              data-field="credit"
+              value="${escapeAttr(course.credit)}"
+              oninput="onCreditInput(${course.id}, this.value)"
+            >
+            <span class="field-hint" data-hint="credit">Max 4 credits</span>
+          </div>
+
+          <div class="field in-course-field">
+            <label>
+              <span>In-course (/40)</span>
+              <span class="tag fixed">Fixed</span>
+            </label>
+            <input
+              type="number"
+              min="0"
+              max="40"
+              step="0.5"
+              placeholder="0 – 40"
+              data-field="inCourse"
+              value="${escapeAttr(course.inCourse)}"
+              oninput="onInCourseInput(${course.id}, this.value)"
+            >
+            <span class="field-hint" data-hint="inCourse">Manual only &mdash; won't auto-change</span>
+          </div>
+
+          <div class="sync-box">
+            <div class="field">
+              <label>
+                <span>Final Mark (/60)</span>
+                <span class="tag linked">Linked</span>
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="60"
+                step="0.5"
+                placeholder="0 – 60"
+                data-field="finalMark"
+                value="${escapeAttr(course.finalMark)}"
+                oninput="onFinalMarkInput(${course.id}, this.value)"
+              >
+              <span class="field-hint" data-hint="finalMark"></span>
+            </div>
+
+            <div class="sync-connector" title="Synchronized">&harr;</div>
+
+            <div class="field">
+              <label>
+                <span>Course CG</span>
+                <span class="tag linked">Linked</span>
+              </label>
+              <select
+                data-field="cg"
+                onchange="onCGChange(${course.id}, this.value)"
+              >
+                ${buildCGOptionsHTML(course)}
+              </select>
+              <span class="field-hint" data-hint="cg"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    state.courses.forEach(c => syncCourseDOM(c.id));
+    updateOverall();
+  }
+
+  // ── Overall Semester CG & Combined Cumulative CG ─────────────────────────
+  function getSemesterTotals() {
+    let weightedSum = 0;
+    let totalCredits = 0;
+    let count = 0;
+
+    for (const c of state.courses) {
+      const credit = getClampedCredit(c);
+      if (c.cg !== '' && !isNaN(parseFloat(c.cg)) && credit > 0) {
+        weightedSum += parseFloat(c.cg) * credit;
+        totalCredits += credit;
+        count++;
+      }
+    }
+
+    return {
+      count,
+      weightedSum,
+      totalCredits,
+      cg: totalCredits > 0 ? weightedSum / totalCredits : 0
+    };
+  }
+
+  function switchView(view) {
+    const isCumulative = view === 'cumulative';
+    document.getElementById('semesterView').hidden = isCumulative;
+    document.getElementById('cumulativeView').hidden = !isCumulative;
+    document.getElementById('overallBar').hidden = isCumulative;
+    document.getElementById('tabSemester').classList.toggle('active', !isCumulative);
+    document.getElementById('tabCumulative').classList.toggle('active', isCumulative);
+
+    if (isCumulative) {
+      updateCumulativeSection();
+    }
+  }
+
+  function updateCumulativeSection(sem) {
+    const semester = sem || getSemesterTotals();
+    const snapCG = document.getElementById('snapSemCG');
+    const snapCr = document.getElementById('snapSemCredits');
+    const snapCourses = document.getElementById('snapSemCourses');
+    const cumCGEl = document.getElementById('cumulativeCG');
+    const cumDeltaEl = document.getElementById('cumulativeDelta');
+    const cumBreakEl = document.getElementById('cumulativeBreakdown');
+
+    if (snapCG) snapCG.textContent = semester.cg.toFixed(2);
+    if (snapCr) snapCr.textContent = formatNumber(semester.totalCredits);
+    if (snapCourses) snapCourses.textContent = String(semester.count);
+
+    let prevWeighted = 0;
+    let prevCredits = 0;
+    let prevCount = 0;
+
+    for (const item of state.prevSemesters) {
+      const cg = item.cg === '' ? NaN : parseFloat(item.cg);
+      const cr = item.credits === '' ? NaN : parseFloat(item.credits);
+      if (!isNaN(cg) && cg >= 0 && cg <= MAX_CG && !isNaN(cr) && cr > 0) {
+        prevWeighted += cg * cr;
+        prevCredits += cr;
+        prevCount++;
+      }
+    }
+
+    if (prevCount === 0) {
+      if (cumCGEl) cumCGEl.textContent = semester.totalCredits > 0 ? semester.cg.toFixed(2) : '—';
+      if (cumDeltaEl) cumDeltaEl.style.display = 'none';
+      if (cumBreakEl) {
+        cumBreakEl.textContent = semester.totalCredits > 0
+          ? `Showing current semester only (${formatNumber(semester.totalCredits)} cr). Enter a previous semester's CG & credits to combine.`
+          : 'Enter at least one previous semester\'s CG & credits to combine with this semester.';
+      }
+      return;
+    }
+
+    const prevAvgCG = prevWeighted / prevCredits;
+    const combinedWeighted = prevWeighted + semester.weightedSum;
+    const combinedCredits = prevCredits + semester.totalCredits;
+    const combinedCG = combinedCredits > 0 ? combinedWeighted / combinedCredits : 0;
+
+    if (cumCGEl) cumCGEl.textContent = combinedCG.toFixed(2);
+
+    if (cumDeltaEl) {
+      if (semester.totalCredits > 0) {
+        const diff = combinedCG - prevAvgCG;
+        const sign = diff > 0.0005 ? '+' : '';
+        cumDeltaEl.textContent = `${sign}${diff.toFixed(2)} vs prev`;
+        cumDeltaEl.className = diff > 0.0005
+          ? 'delta-pill up'
+          : (diff < -0.0005 ? 'delta-pill down' : 'delta-pill');
+        cumDeltaEl.style.display = 'inline-block';
+      } else {
+        cumDeltaEl.style.display = 'none';
+      }
+    }
+
+    if (cumBreakEl) {
+      const prevLabel = `${prevCount} prev sem${prevCount > 1 ? 's' : ''}: ${prevAvgCG.toFixed(2)} (${formatNumber(prevCredits)} cr)`;
+      const semPart = semester.totalCredits > 0
+        ? `This sem: ${semester.cg.toFixed(2)} (${formatNumber(semester.totalCredits)} cr)`
+        : 'This sem: 0 cr';
+      cumBreakEl.textContent = `${prevLabel} + ${semPart} = ${formatNumber(combinedCredits)} total cr`;
+    }
+  }
+
+  function updateOverall() {
+    const cgEl = document.getElementById('overallCG');
+    const statsEl = document.getElementById('overallStats');
+    const formulaEl = document.getElementById('overallFormula');
+
+    const sem = getSemesterTotals();
+
+    if (sem.count === 0) {
+      cgEl.textContent = '0.00';
+      statsEl.textContent = '0 graded courses · 0 credits';
+      formulaEl.innerHTML = '&Sigma;(Course CG &times; Credit) / &Sigma;(Credit)';
+    } else {
+      cgEl.textContent = sem.cg.toFixed(2);
+      statsEl.textContent = `${sem.count} course${sem.count > 1 ? 's' : ''} · ${formatNumber(sem.totalCredits)} credit${sem.totalCredits !== 1 ? 's' : ''}`;
+      formulaEl.innerHTML = `${sem.weightedSum.toFixed(2)} / ${formatNumber(sem.totalCredits)} = <strong>${sem.cg.toFixed(2)}</strong>`;
+    }
+
+    updateCumulativeSection(sem);
+  }
+
+  // ── Theme (Light / Dark Mode) ────────────────────────────────────────────
+  const THEME_KEY = 'semester_cg_theme';
+
+  function updateThemeButton() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+      btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+      btn.setAttribute('aria-pressed', String(isDark));
+    });
+  }
+
+  function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const next = isDark ? 'light' : 'dark';
+    if (next === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch (_) {}
+    updateThemeButton();
+  }
+
+  // ── Init ─────────────────────────────────────────────────────────────────
+  updateThemeButton();
+  loadState();
+  renderScaleGrid();
+  renderPreviousSemesters();
+  renderAllCourses();
+</script>
+
+</body>
+</html>
